@@ -1,20 +1,12 @@
-import React, { useMemo, useState, useEffect } from "react";
-import dynamic from "next/dynamic";
-import Styles from "../styles/contactme.module.scss";
-import StylesFooter from "../styles/Footer.module.scss";
-import { FaMapMarkerAlt } from "react-icons/fa";
+import { useMemo, useState, useEffect } from "react";
+import ContactForm from "./ContactForm";
+import Footer from "./Footer";
+import SocialLinks from "./SocialLinks";
 import { TextLoop } from "./TextLoop";
 import shuffle from "../utils/shuffle";
+import useReveal from "../utils/useReveal";
 import weekday from "../utils/weekday";
-
-// Lazy load ContactForm and Footer - they're below the fold
-const ContactForm = dynamic(() => import("./ContactForm"), {
-  ssr: false,
-  loading: () => <div style={{ height: '400px' }} />,
-});
-const Footer = dynamic(() => import("./Footer"), {
-  ssr: false,
-});
+import styles from "../styles/contactme.module.scss";
 
 // Memoize synonyms array outside component to prevent re-creation on each render
 const SYNONYMS = [
@@ -124,6 +116,7 @@ const SYNONYMS = [
 ];
 
 function ContactMe() {
+  const [ref, reveal] = useReveal<HTMLDivElement>();
   const [hasMounted, setHasMounted] = useState(false);
   
   // Only shuffle on client to avoid hydration mismatch
@@ -136,66 +129,21 @@ function ContactMe() {
     setHasMounted(true);
   }, []);
 
-  const prependArticle = (word: string) => {
-    const vowels = "aeiou";
-    const firstLetter = word[0].toLowerCase();
-    if (vowels.indexOf(firstLetter) > -1) return <span>an {word} </span>;
-    return <span>a {word} </span>;
-  };
-
   return (
-    <div className={Styles.contactMeInner}>
-      <h3>Get in Touch</h3>
-      <div className={Styles.contactMeInnerGreeting}>
-        <div className={Styles.contactMeInnerGreetingMain}>
-          Let&apos;s create something{" "}
+    <div className={styles.contact} ref={ref} data-reveal={reveal}>
+      <p className={styles.greeting}>Hope your {weekday()} is going well.</p>
+      <h2 className={styles.title}>
+        Let’s create something{" "}
+        <span className={styles.title__word}>
           <TextLoop>
             {shuffledSynonyms.map((synonym: string, index: number) => {
               return <span key={index}>{synonym}</span>;
             })}
           </TextLoop>
-        </div>
-        <div className={Styles.contactMeInnerGreetingSubtext}>
-          Hope your {weekday()} is going well
-        </div>
-      </div>
-      <div className={Styles.contactMeInnerLeft}>
-        {/* <a className={Styles.contactMeInnerAddress}>
-          <div
-            className={`${StylesFooter.footer__iconWrapper} ${StylesFooter.footer__facebook}`}
-          >
-            <span className="icon-facebook">
-              <FaMapMarkerAlt />
-            </span>
-          </div>
-          Thalassery, Kerala
-        </a>
-
-        <a className={Styles.contactMeInnerPhone}>
-          <div
-            className={`${StylesFooter.footer__iconWrapper} ${StylesFooter.footer__facebook}`}
-          >
-            <span className="icon-facebook">
-              <FaMapMarkerAlt />
-            </span>
-          </div>
-          7012532364
-        </a>
-
-        <a className={Styles.contactMeInnerEmail}>
-          <div
-            className={`${StylesFooter.footer__iconWrapper} ${StylesFooter.footer__facebook}`}
-          >
-            <span className="icon-facebook">
-              <FaMapMarkerAlt />
-            </span>
-          </div>
-          jishnupavithran007@gmail.com
-        </a> */}
-      </div>
-      <div className={Styles.contactMeInnerRight}>
-        <ContactForm />
-      </div>
+        </span>
+      </h2>
+      <ContactForm />
+      <SocialLinks />
       <Footer />
     </div>
   );

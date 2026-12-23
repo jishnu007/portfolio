@@ -1,0 +1,212 @@
+$cream: #efefe9;
+$cream-muted: #cfcdbd;
+$sage-light: #b3ba86;
+$ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+// Laptop-height windows, where the toolbox has to fit below
+$medium: "(min-width: 968px) and (max-height: 1000px)";
+$laptop: "(min-width: 968px) and (max-height: 860px)";
+$short: "(min-width: 968px) and (max-height: 720px)";
+$shortest: "(min-width: 968px) and (max-height: 680px)";
+
+.about {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(18px, 1.9vw, 38px);
+  width: 100%;
+
+  @media (min-width: 968px) and (max-height: 1000px) {
+    gap: 18px;
+  }
+
+  @media #{$laptop} {
+    gap: 14px;
+  }
+
+  @media #{$short} {
+    gap: 4px;
+  }
+}
+
+.intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 28px clamp(32px, 4vw, 84px);
+
+  @media (max-width: 967px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.text {
+  p {
+    margin: 0;
+    font-size: clamp(16.5px, 1.18vw, 22.5px);
+    font-weight: 500;
+    line-height: 1.62;
+    color: $cream-muted;
+    text-wrap: pretty;
+
+    & + p {
+      margin-top: 0.65em;
+    }
+
+    @media #{$medium} {
+      font-size: clamp(16px, 1.05vw, 19.5px);
+    }
+
+    @media #{$laptop} {
+      font-size: clamp(16px, 1.1vw, 17px);
+      line-height: 1.52;
+    }
+
+    @media #{$short} {
+      font-size: 15.5px;
+      line-height: 1.48;
+    }
+
+    @media #{$shortest} {
+      font-size: 14.5px;
+      line-height: 1.42;
+    }
+  }
+
+  strong {
+    font-weight: 700;
+    color: $cream;
+  }
+}
+
+.title {
+  margin: 0;
+  font-family: "Caveat", cursive;
+  font-size: clamp(30px, 2.5vw, 48px);
+  font-weight: 600;
+  line-height: 1.05;
+  color: $sage-light;
+
+  @media #{$laptop} {
+    font-size: 32px;
+  }
+
+  @media #{$short} {
+    font-size: 26px;
+  }
+}
+
+// The line that makes people want to read the rest
+.text .hook {
+  margin: 0.3em 0 0.55em;
+  font-size: clamp(23px, 2.05vw, 39px);
+  font-weight: 700;
+  line-height: 1.24;
+  letter-spacing: -0.025em;
+  color: $cream;
+  text-wrap: balance;
+
+  @media #{$medium} {
+    font-size: clamp(23px, 1.8vw, 33px);
+  }
+
+  @media #{$laptop} {
+    margin: 0.25em 0 0.45em;
+    font-size: clamp(23px, 1.85vw, 27px);
+  }
+
+  @media #{$short} {
+    margin: 0.2em 0 0.4em;
+    font-size: 22px;
+  }
+
+  @media #{$shortest} {
+    margin: 0.1em 0 0.3em;
+    font-size: 21px;
+  }
+}
+
+.hobbies {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 22px;
+
+  h3,
+  li {
+    margin: 0;
+    font-family: "Caveat", cursive;
+    font-size: clamp(22px, 1.6vw, 31px);
+    font-weight: 600;
+    line-height: 1.2;
+    color: $sage-light;
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 22px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    @media (max-width: 480px) {
+      gap: 5px 16px;
+    }
+  }
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  svg {
+    flex: none;
+    width: 1.2em;
+    height: 1.2em;
+    fill: none;
+    stroke: $cream;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform 0.5s $ease;
+  }
+
+  li:is(:hover, [data-lit]) svg {
+    transform: rotate(-10deg) scale(1.2);
+  }
+}
+
+// Text, card and hobbies come in one after another
+.about[data-reveal] {
+  .text,
+  .text + div,
+  .hobbies {
+    transition:
+      opacity 0.7s $ease,
+      transform 0.9s $ease;
+  }
+
+  .text + div {
+    transition-delay: 0.2s;
+  }
+
+  .hobbies {
+    transition-delay: 0.4s;
+  }
+}
+
+.about[data-reveal="waiting"] {
+  .text,
+  .text + div,
+  .hobbies {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hobbies svg {
+    transition: none;
+  }
+}

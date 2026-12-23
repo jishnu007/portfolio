@@ -1,4 +1,11 @@
 import { Html, Head, Main, NextScript } from "next/document";
+import { PORTRAIT_AVIF, PORTRAIT_SIZES } from "../utils/portrait";
+
+const FIRST_SCREEN_FONTS = [
+  "montserrat-v31-latin-700.woff2",
+  "montserrat-latin-600-normal.woff2",
+  "caveat-latin-600-normal.woff2",
+];
 
 /**
  * Custom Document Component
@@ -8,45 +15,30 @@ export default function Document() {
   return (
     <Html lang="en">
       <Head>
-        {/* Preload LCP image for immediate discovery */}
+        {/* The portrait is the largest thing on the first screen */}
         <link
           rel="preload"
           as="image"
-          href="/_next/image?url=%2Fmyself.webp&w=640&q=75"
-          imageSrcSet="/_next/image?url=%2Fmyself.webp&w=640&q=75 1x, /_next/image?url=%2Fmyself.webp&w=828&q=75 2x"
+          type="image/avif"
+          href="/hero/jishnu-3d.avif"
+          imageSrcSet={PORTRAIT_AVIF}
+          imageSizes={PORTRAIT_SIZES}
           fetchPriority="high"
         />
-        
-        {/* Preload critical fonts for faster rendering */}
-        <link
-          rel="preload"
-          href="/fonts/montserrat-v31-latin-regular.woff2"
-          as="font"
-          type="font/woff2"
-          crossOrigin="anonymous"
-        />
-        <link
-          rel="preload"
-          href="/fonts/montserrat-v31-latin-700.woff2"
-          as="font"
-          type="font/woff2"
-          crossOrigin="anonymous"
-        />
-        <link
-          rel="preload"
-          href="/fonts/Antro_Vectra.ttf"
-          as="font"
-          type="font/ttf"
-          crossOrigin="anonymous"
-        />
-        
-        {/* DNS prefetch for external resources */}
-        <link rel="dns-prefetch" href="https://fonts.gstatic.com" />
-        
-        {/* Preconnect to critical origins */}
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        
-        {/* Meta tags for performance */}
+
+        {/* Fonts on the first screen. Same URLs as in _fonts.scss */}
+        {FIRST_SCREEN_FONTS.map((file) => (
+          <link
+            key={file}
+            rel="preload"
+            href={`/fonts/${file}`}
+            as="font"
+            type={`font/${file.split(".").pop()}`}
+            crossOrigin="anonymous"
+          />
+        ))}
+
+        {/* Browser bar colour on phones */}
         <meta name="theme-color" content="#9da284" />
       </Head>
       <body>

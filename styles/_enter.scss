@@ -1,0 +1,40 @@
+// Hero entrance. Plain CSS, so it starts with the first paint instead of
+// waiting for the page's scripts.
+
+// Pops up, grows slightly too big, then settles
+@mixin pop($rise, $scale, $duration, $delay, $opacity: 0) {
+  --pop-rise: #{$rise};
+  --pop-scale: #{$scale};
+  --pop-opacity: #{$opacity};
+
+  animation: pop $duration $delay backwards;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: var(--pop-opacity);
+    translate: 0 var(--pop-rise);
+    scale: var(--pop-scale);
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  30% {
+    opacity: 1;
+  }
+
+  // Only the size overshoots, so the portrait's lower edge never shows
+  60% {
+    translate: 0 0;
+    scale: 1.04;
+    animation-timing-function: ease-in-out;
+  }
+
+  to {
+    translate: 0 0;
+    scale: 1;
+  }
+}

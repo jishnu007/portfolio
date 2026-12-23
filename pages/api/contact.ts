@@ -14,6 +14,14 @@ interface ApiResponse {
   error?: string;
 }
 
+/** Keeps visitor text as plain text inside the HTML email */
+const toHtml = (text: string) =>
+  String(text)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/\n/g, "<br>");
+
 export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse<ApiResponse>
@@ -52,10 +60,10 @@ export default async function handler(
       subject: `Contact form submission from ${name}`,
       html: `
         <p>You have a new contact form submission</p><br>
-        <p><strong>Name: </strong> ${name} </p><br>
-        <p><strong>Phone: </strong> ${phone || "Not provided"} </p><br>
-        <p><strong>Email: </strong> ${email} </p><br>
-        <p><strong>Message: </strong> ${message} </p><br>
+        <p><strong>Name: </strong> ${toHtml(name)} </p><br>
+        <p><strong>Phone: </strong> ${toHtml(phone || "Not provided")} </p><br>
+        <p><strong>Email: </strong> ${toHtml(email)} </p><br>
+        <p><strong>Message: </strong> ${toHtml(message)} </p><br>
       `,
     });
 
