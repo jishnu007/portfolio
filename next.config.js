@@ -1,6 +1,15 @@
 const ONE_YEAR = 31536000;
 const ONE_DAY = 86400;
 
+// Proxy to the region in NEXT_PUBLIC_POSTHOG_HOST: us.i.posthog.com or eu.i.posthog.com
+const posthogApiHost = new URL(
+  process.env.NEXT_PUBLIC_POSTHOG_HOST || "https://us.i.posthog.com"
+).hostname;
+const posthogAssetHost = posthogApiHost.replace(
+  ".i.posthog.com",
+  "-assets.i.posthog.com"
+);
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
@@ -24,6 +33,27 @@ const nextConfig = {
   experimental: {
     optimizePackageImports: ["react-icons"],
   },
+
+  // Send PostHog traffic through our own domain so ad blockers don't drop it
+  async rewrites() {
+    return [
+      {
+        source: "/ingest/static/:path*",
+        destination: `https://${posthogAssetHost}/static/:path*`,
+      },
+      {
+        source: "/ingest/array/:path*",
+        destination: `https://${posthogAssetHost}/array/:path*`,
+      },
+      {
+        source: "/ingest/:path*",
+        destination: `https://${posthogApiHost}/:path*`,
+      },
+    ];
+  },
+
+  // Required to support PostHog trailing slash API requests
+  skipTrailingSlashRedirect: true,
 
   // Files in /public are not cached by default. Give a changed font a new name;
   // a changed portrait shows up within a day.
