@@ -15,4 +15,7 @@ Environment variables, all optional for local work:
 | `POSTHOG_KEY` | PostHog project key. Visitor statistics stay off until it is set |
 | `POSTHOG_HOST` | Only for EU projects: `https://eu.i.posthog.com` |
 
+Share links like `https://jishnupavithran.in/?ref=linkedin` to see in the statistics
+(`source`) where visitors came from.
+
 Open the site once with `?stats=off` to leave your own visits out of the statistics.
