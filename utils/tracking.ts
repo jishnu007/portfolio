@@ -43,13 +43,27 @@ const isOptedOut = () => {
   );
 };
 
-const describeVisit = () => {
+/**
+ * How the visitor got here. "source" is the name in a shared link, such as
+ * ?ref=linkedin, or else the site they came from.
+ */
+const describeSource = () => {
   const params = new URLSearchParams(window.location.search);
-  const campaign: Record<string, string> = {};
+  const origin: Record<string, string> = {};
   for (const key of ["utm_source", "utm_medium", "utm_campaign", "ref"]) {
     const value = params.get(key);
-    if (value) campaign[key] = value;
+    if (value) origin[key] = value;
   }
+  const cameFrom = document.referrer
+    ? new URL(document.referrer).hostname.replace(/^www\./, "")
+    : "direct";
+  return {
+    ...origin,
+    source: (origin.ref ?? origin.utm_source ?? cameFrom).toLowerCase(),
+  };
+};
+
+const describeVisit = () => {
   const { connection } = navigator as Navigator & {
     connection?: { effectiveType?: string };
   };
@@ -70,7 +84,6 @@ const describeVisit = () => {
     connection: connection?.effectiveType ?? "unknown",
     first_paint_ms: Math.round(paint?.startTime ?? 0),
     loaded_ms: Math.round(page?.loadEventEnd ?? 0),
-    ...campaign,
   };
 };
 
@@ -80,10 +93,15 @@ export const startTracking = () => {
   const visit = createVisitId();
   const url = window.location.origin + window.location.pathname;
   const startedAt = Date.now();
+  const source = describeSource();
 
   const send = () => {
     if (!queue.length) return;
-    const body = JSON.stringify({ visit, url, events: queue.splice(0) });
+    // Everything carries the source, so any statistic can be split by it
+    const events = queue
+      .splice(0)
+      .map((event) => ({ ...event, details: { ...event.details, ...source } }));
+    const body = JSON.stringify({ visit, url, events });
     // Keeps going when the visitor leaves the page
     if (!navigator.sendBeacon?.("/api/track", body)) {
       fetch("/api/track", { method: "POST", body, keepalive: true }).catch(
