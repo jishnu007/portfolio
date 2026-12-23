@@ -1,5 +1,6 @@
 import nodemailer from "nodemailer";
 import type { NextApiRequest, NextApiResponse } from "next";
+import { flushPosthogLogs, posthogLog } from "../../utils/posthogLogs";
 
 interface ContactFormData {
   name: string;
@@ -67,12 +68,20 @@ export default async function handler(
       `,
     });
 
+    posthogLog.info("contact_email_sent", { endpoint: "/api/contact" });
+    await flushPosthogLogs();
+
     return res.status(200).json({ 
       success: true, 
       message: "Message sent successfully" 
     });
   } catch (err) {
     console.error("Email sending error:", err);
+    posthogLog.error("contact_email_failed", {
+      endpoint: "/api/contact",
+      error_type: err instanceof Error ? err.name : "unknown",
+    });
+    await flushPosthogLogs();
     return res.status(500).json({ 
       success: false, 
       error: "Failed to send message" 
