@@ -3,6 +3,8 @@ $olive-soft: #403f32;
 $mask: #c5caae;
 $plum: #6b2f4f;
 $ease: cubic-bezier(0.22, 1, 0.36, 1);
+// Starts and ends gently, for waking up and falling asleep
+$gentle: cubic-bezier(0.4, 0, 0.2, 1);
 $three-columns: "(min-width: 968px)";
 $tall-tablet: "(min-width: 600px) and (max-width: 1100px) and (orientation: portrait)";
 
@@ -107,9 +109,6 @@ $tall-tablet: "(min-width: 600px) and (max-width: 1100px) and (orientation: port
   color: $olive;
   text-align: left;
   cursor: pointer;
-  transition:
-    opacity 0.4s,
-    transform 0.6s $ease;
 
   &:focus-visible {
     outline: 3px solid $plum;
@@ -126,7 +125,9 @@ $tall-tablet: "(min-width: 600px) and (max-width: 1100px) and (orientation: port
   border-radius: 20px;
   background: $mask;
   box-shadow: 0 8px 22px -14px rgba(29, 28, 20, 0.55);
-  transition: box-shadow 0.5s;
+  transition:
+    box-shadow 0.8s $gentle,
+    transform 0.8s $gentle;
 
   img {
     object-fit: cover;
@@ -143,6 +144,13 @@ $tall-tablet: "(min-width: 600px) and (max-width: 1100px) and (orientation: port
   }
 }
 
+// Both pictures zoom together, so they always line up
+.resting,
+.lit {
+  transform: scale(1.03);
+  transition: transform 1.2s $gentle;
+}
+
 // Asleep: a faded sage print of the site, with only a hint of its own colour
 .resting {
   filter: grayscale(0.85);
@@ -150,28 +158,29 @@ $tall-tablet: "(min-width: 600px) and (max-width: 1100px) and (orientation: port
   opacity: 0.68;
 }
 
-// How far the real colours have spread from the pointer
+// How far the real colours have spread from the pointer, in percent. A plain
+// number, because the production build shortens "0%" to "0", which is not a
+// valid percentage here and would switch the animation off.
 @property --light {
-  syntax: "<percentage>";
+  syntax: "<number>";
   inherits: false;
-  initial-value: 0%;
+  initial-value: 0;
 }
 
 // Awake: the real site, spreading over the print with a soft edge
 .lit {
-  --light: 0%;
+  --light: 0;
   $spread: radial-gradient(
     circle at var(--light-x, 50%) var(--light-y, 50%),
-    #000 calc(var(--light) - 22%),
-    transparent var(--light)
+    #000 calc(var(--light) * 1% - 22%),
+    transparent calc(var(--light) * 1%)
   );
 
   -webkit-mask-image: $spread;
   mask-image: $spread;
-  transform: scale(1.05);
   transition:
-    --light 0.9s $ease,
-    transform 1.1s $ease;
+    --light 1s $gentle,
+    transform 1.2s $gentle;
 }
 
 .caption {
@@ -225,15 +234,20 @@ $tall-tablet: "(min-width: 600px) and (max-width: 1100px) and (orientation: port
 }
 
 @mixin lit-card {
-  transform: translateY(-4px);
-
+  // The picture lifts, not the card itself. Otherwise the card would move away
+  // from a pointer at its lower edge and flicker.
   .cover {
+    transform: translateY(-4px);
     box-shadow: 0 20px 40px -14px rgba(29, 28, 20, 0.6);
   }
 
+  .resting,
   .lit {
-    --light: 125%;
     transform: none;
+  }
+
+  .lit {
+    --light: 125;
   }
 }
 
@@ -245,11 +259,6 @@ $tall-tablet: "(min-width: 600px) and (max-width: 1100px) and (orientation: port
 @media (hover: hover) {
   .card:hover {
     @include lit-card;
-  }
-
-  // The other cards step back only slightly
-  .wall:has(.card:hover) .card:not(:hover) {
-    opacity: 0.86;
   }
 }
 
@@ -271,8 +280,8 @@ $tall-tablet: "(min-width: 600px) and (max-width: 1100px) and (orientation: port
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .card,
   .cover,
+  .resting,
   .lit {
     transition: none;
   }

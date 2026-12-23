@@ -15,6 +15,12 @@ const followPointer = (event: PointerEvent<HTMLButtonElement>) => {
   const card = event.currentTarget;
   const cover = card.firstElementChild?.getBoundingClientRect();
   if (!cover) return;
+
+  // Moving the point halfway through would make the colour jump
+  const lit = card.querySelector(`.${styles.lit}`);
+  const light = lit && getComputedStyle(lit).getPropertyValue("--light");
+  if (Number(light) > 0 && Number(light) < 100) return;
+
   card.style.setProperty("--light-x", `${event.clientX - cover.left}px`);
   card.style.setProperty("--light-y", `${event.clientY - cover.top}px`);
 };
@@ -22,9 +28,20 @@ const followPointer = (event: PointerEvent<HTMLButtonElement>) => {
 /** Wall of project cards that light up on hover and open into the details */
 const Projects = () => {
   const [wallRef, reveal] = useReveal<HTMLDivElement>();
-  const [opened, setOpened] = useState<{ index: number; from: DOMRect }>();
+  const [opened, setOpened] = useState<{
+    index: number;
+    from: DOMRect;
+    /** Opened with a mouse or finger instead of the keyboard */
+    byPointer: boolean;
+  }>();
 
   useLitOnTouch(wallRef, "button");
+
+  const closeDetails = () => {
+    // The browser gives the card its focus back, which would keep it lit
+    if (opened?.byPointer) (document.activeElement as HTMLElement)?.blur();
+    setOpened(undefined);
+  };
 
   return (
     <div className={styles.projects}>
@@ -55,7 +72,11 @@ const Projects = () => {
               onClick={(event) => {
                 const cover = event.currentTarget.firstElementChild;
                 if (cover) {
-                  setOpened({ index, from: cover.getBoundingClientRect() });
+                  setOpened({
+                    index,
+                    from: cover.getBoundingClientRect(),
+                    byPointer: event.detail > 0,
+                  });
                 }
               }}
             >
@@ -88,7 +109,7 @@ const Projects = () => {
         <ProjectDetails
           initialIndex={opened.index}
           from={opened.from}
-          onClose={() => setOpened(undefined)}
+          onClose={closeDetails}
         />
       )}
     </div>
