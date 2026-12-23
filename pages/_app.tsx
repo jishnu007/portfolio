@@ -29,6 +29,25 @@ function MyApp({ Component, pageProps }: AppProps) {
     };
   }, []);
 
+  // Visitor statistics wait until the page has loaded and the browser is idle,
+  // so they never slow down the start
+  useEffect(() => {
+    let timer = 0;
+    const load = () => {
+      timer = window.setTimeout(() => {
+        import("../utils/tracking")
+          .then(({ startTracking }) => startTracking())
+          .catch(() => {});
+      }, 1500);
+    };
+    if (document.readyState === "complete") load();
+    else window.addEventListener("load", load, { once: true });
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("load", load);
+    };
+  }, []);
+
   return (
     <Layout>
       <Component {...pageProps} />

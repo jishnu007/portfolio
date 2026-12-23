@@ -2,27 +2,19 @@
  * Common type definitions for the portfolio
  */
 
-export interface WindowDimensions {
-  width: number | null;
-  height: number | null;
-}
-
 export interface Project {
-  id: number;
   title: string;
+  /** A few words shown in handwriting next to the title */
+  summary: string;
   images: string[];
-  smalldesc: string;
-  desc: string;
-  responsibilities: string[];
+  /** Hides the black strip at the top of the screenshots */
+  trimTop?: boolean;
+  /** Keeps the middle of the cover in view instead of its left side */
+  centerCover?: boolean;
+  highlights: string[];
   tags: string[];
-  link: string;
-}
-
-export interface AnimationState {
-  hero: boolean;
-  about: boolean;
-  projects: boolean;
-  contact: boolean;
+  /** Leave out to hide the "Visit site" button */
+  link?: string;
 }
 
 export type ScrollDirection = "up" | "down";

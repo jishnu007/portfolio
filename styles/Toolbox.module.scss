@@ -1,0 +1,215 @@
+$group: #222118;
+$tool: #353428;
+$tool-lit: #15140e;
+$cream: #efefe9;
+$cream-muted: #cfcdbd;
+$sage: #9da284;
+$ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+// Laptop-height windows, where the whole About section has to fit one view
+$short: "(min-width: 968px) and (max-height: 860px)";
+$very-short: "(min-width: 968px) and (max-height: 720px)";
+
+.toolbox {
+  width: 100%;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px 40px;
+  margin-bottom: 24px;
+
+  @media #{$short} {
+    margin-bottom: 14px;
+  }
+
+  @media #{$very-short} {
+    margin-bottom: 10px;
+  }
+
+  h3 {
+    margin: 0;
+    font-size: clamp(26px, 2.4vw, 38px);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: $cream;
+
+    @media #{$short} {
+      font-size: 27px;
+    }
+  }
+}
+
+.hint {
+  margin-left: auto;
+  transform: rotate(-3deg);
+
+  &,
+  span {
+    font-family: "Caveat", cursive;
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1.1;
+    color: $sage;
+  }
+
+  &__tap {
+    display: none;
+  }
+
+  @media (hover: none) {
+    &__hover {
+      display: none;
+    }
+
+    &__tap {
+      display: inline;
+    }
+  }
+
+  @media (max-width: 767px) {
+    margin-left: 0;
+  }
+}
+
+.groups {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 16px;
+
+  @media (max-width: 1100px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (max-width: 767px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.group {
+  padding: 22px 22px 24px;
+  border-radius: 24px;
+  background: $group;
+
+  @media #{$short} {
+    padding: 16px 20px 18px;
+  }
+
+  @media #{$very-short} {
+    padding: 12px 18px 14px;
+  }
+
+  @media (max-width: 1100px) {
+    &:first-child {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 480px) {
+    padding: 20px 16px 22px;
+  }
+
+  h4 {
+    margin: 0 0 14px;
+    font-size: clamp(15px, 0.94vw, 18px);
+    font-weight: 700;
+    line-height: 1.4;
+    color: $sage;
+
+    @media #{$short} {
+      margin-bottom: 10px;
+    }
+
+    @media #{$very-short} {
+      margin-bottom: 7px;
+    }
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+}
+
+.tool {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 14px 8px 11px;
+  border-radius: 999px;
+  background: $tool;
+  font-size: clamp(14px, 0.88vw, 17px);
+  font-weight: 500;
+  line-height: 1.5;
+  white-space: nowrap;
+  color: $cream;
+  cursor: default;
+  transition:
+    background 0.3s,
+    box-shadow 0.3s,
+    transform 0.4s $ease;
+
+  @media #{$short} {
+    padding-block: 6px;
+  }
+
+  @media #{$very-short} {
+    padding-block: 3px;
+  }
+
+  svg {
+    flex: none;
+    width: 1.3em;
+    height: 1.3em;
+    fill: $cream-muted;
+    transition:
+      fill 0.3s,
+      transform 0.5s $ease;
+  }
+
+  // Lights up in the brand colour. The background gets darker, so the
+  // colours stay true and easy to see.
+  &:hover,
+  &[data-lit] {
+    background: $tool-lit;
+    box-shadow:
+      inset 0 0 0 1.5px var(--tool-color),
+      0 4px 22px -4px var(--tool-color);
+    transform: translateY(-2px);
+
+    svg {
+      fill: var(--tool-color);
+      transform: rotate(-8deg) scale(1.15);
+    }
+  }
+}
+
+.groups[data-reveal] li {
+  transition:
+    opacity 0.5s $ease var(--reveal-delay),
+    transform 0.6s $ease var(--reveal-delay);
+}
+
+.groups[data-reveal="waiting"] li {
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tool,
+  .tool svg {
+    transition: none;
+  }
+
+  .tool:is(:hover, [data-lit]),
+  .tool:is(:hover, [data-lit]) svg {
+    transform: none;
+  }
+}

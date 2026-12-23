@@ -1,189 +1,172 @@
-import { useForm } from "react-hook-form";
-import axios from "axios";
-import { useRouter } from "next/router";
 import { useState } from "react";
-import { ErrorMessage } from "@hookform/error-message";
-import Styles from "../styles/contactme.module.scss";
-import { notification } from "antd";
+import { useForm } from "react-hook-form";
+import { EMAIL } from "../utils/contactInfo";
+import { track } from "../utils/track";
+import styles from "../styles/contactme.module.scss";
 
-export default function ContactForm() {
-  type FormValues = {
-    name: String;
-    email: String;
-    phone: String;
-    message: String;
-  };
+const TOPICS = [
+  "a full-stack role",
+  "a frontend role",
+  "a freelance project",
+  "just saying hi",
+];
+
+interface NoteValues {
+  name: string;
+  company: string;
+  topic: string;
+  email: string;
+  postscript: string;
+}
+
+type SendState =
+  | { status: "idle" | "sending" | "failed" }
+  | { status: "sent"; firstName: string };
+
+/** Turns the filled-in blanks back into the note the visitor saw */
+const writeNote = ({ name, company, topic, email, postscript }: NoteValues) => {
+  const from = company.trim() ? ` from ${company.trim()}` : "";
+  const note = `Hi Jishnu, I'm ${name.trim()}${from}. I'd love to talk about ${topic}. You can reach me at ${email.trim()}.`;
+  return postscript.trim() ? `${note}\n\nP.S. ${postscript.trim()}` : note;
+};
+
+/** Fill-in-the-blanks contact note */
+const ContactForm = () => {
   const {
     register,
     handleSubmit,
     reset,
     formState: { errors },
-  } = useForm<FormValues>();
-  const router = useRouter();
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  } = useForm<NoteValues>({ defaultValues: { topic: TOPICS[0] } });
+  const [sendState, setSendState] = useState<SendState>({ status: "idle" });
+  const isSending = sendState.status === "sending";
 
-  async function onSubmitForm(values: any) {
-    setIsSubmitting(true);
-    
-    let config = {
-      method: "post",
-      url: `${process.env.NEXT_PUBLIC_API_URL}/api/contact`,
-      headers: {
-        "Content-Type": "application/json",
-      },
-      data: values,
-    };
-
+  const sendNote = async (values: NoteValues) => {
+    setSendState({ status: "sending" });
     try {
-      const response = await axios(config);
-      console.log(response);
-      if (response.status == 200) {
-        reset();
-        notification["success"]({
-          message: "Message has been successfully sent",
-        });
-      }
-    } catch (err) {
-      console.log(err, "error");
-      
-      // Extract meaningful error message
-      let errorMessage = "Please try again later";
-      
-      if (axios.isAxiosError(err) && err.response?.data?.error) {
-        // API returned a specific error message
-        errorMessage = err.response.data.error;
-      } else if (err instanceof Error) {
-        // General error with message
-        errorMessage = err.message;
-      }
-      
-      notification["error"]({
-        message: "Can't send the message, something went wrong",
-        description: errorMessage,
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL ?? ""}/api/contact`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: values.name.trim(),
+            email: values.email.trim(),
+            message: writeNote(values),
+          }),
+        }
+      );
+      if (!response.ok) throw new Error(`Contact API: ${response.status}`);
+      track("message_sent", { topic: values.topic });
+      setSendState({
+        status: "sent",
+        firstName: values.name.trim().split(/\s+/)[0],
       });
-    } finally {
-      setIsSubmitting(false);
+      reset();
+    } catch {
+      track("message_failed");
+      setSendState({ status: "failed" });
     }
-  }
+  };
+
+  const fieldError = errors.name?.message ?? errors.email?.message;
 
   return (
-    <div className={Styles.contactForm}>
-      <div className={Styles.ContactFormCard}>
-        <form
-          onSubmit={handleSubmit(onSubmitForm)}
-          className={Styles.ContactFormCardForm}
-        >
-          <div className={Styles.ContactFormCardContent}>
-            <div className={Styles.ContactFormCardLeft}>
-              <div>
-                <label htmlFor="name" className="sr-only">
-                  Full name
-                </label>
-                <input
-                  type="text"
-                  {...register("name", {
-                    required: "Please enter your name",
-                  })}
-                  className={errors.name ? "ring-2" : ""}
-                  placeholder="Full name"
-                />
+    <form
+      className={styles.form}
+      onSubmit={handleSubmit(sendNote)}
+      noValidate
+    >
+      <p className={styles.note}>
+        Hi Jishnu, I’m{" "}
+        <input
+          {...register("name", {
+            validate: (value) =>
+              value.trim() !== "" || "Your name is missing up there.",
+          })}
+          placeholder="your name"
+          aria-label="Your name"
+          aria-invalid={!!errors.name}
+          autoComplete="name"
+        />{" "}
+        from{" "}
+        <input
+          {...register("company")}
+          placeholder="company"
+          aria-label="Your company or team (optional)"
+          autoComplete="organization"
+        />
+        . I’d love to talk about{" "}
+        <span className={styles.note__topic}>
+          <select
+            {...register("topic")}
+            aria-label="What you would like to talk about"
+          >
+            {TOPICS.map((topic) => (
+              <option key={topic}>{topic}</option>
+            ))}
+          </select>
+        </span>
+        . You can reach me at{" "}
+        <input
+          {...register("email", {
+            validate: (value) =>
+              /^\S+@\S+\.\S+$/.test(value.trim()) ||
+              "I need a valid email to write back to.",
+          })}
+          type="email"
+          placeholder="you@email.com"
+          aria-label="Your email"
+          aria-invalid={!!errors.email}
+          autoComplete="email"
+        />
+        .
+      </p>
+      <label className={styles.postscript}>
+        <span>P.S.</span>
+        <textarea
+          {...register("postscript")}
+          rows={1}
+          placeholder="anything else to add"
+          aria-label="Anything else you would like to add (optional)"
+        />
+      </label>
 
-                <ErrorMessage
-                  errors={errors}
-                  name="name"
-                  render={({ message }) => <span>{message}</span>}
-                />
-              </div>
-              <div>
-                <label htmlFor="email" className="sr-only">
-                  Email
-                </label>
-                <input
-                  {...register("email", {
-                    required: "Please enter your email",
-                    pattern: {
-                      value: /\S+@\S+\.\S+/,
-                      message: "Please enter a valid email",
-                    },
-                  })}
-                  type="text"
-                  className={errors.email ? "ring-2" : ""}
-                  placeholder="Email"
-                />
-                <ErrorMessage
-                  errors={errors}
-                  name="email"
-                  render={({ message }) => <span>{message}</span>}
-                />
-              </div>
-              <div>
-                <label htmlFor="phone" className="sr-only">
-                  Phone
-                </label>
-                <input
-                  type="text"
-                  {...register("phone")}
-                  placeholder="Phone"
-                />
-              </div>
-            </div>
-            <div className={Styles.ContactFormCardRight}>
-              <label htmlFor="message" className="sr-only">
-                Message
-              </label>
-              <textarea
-                {...register("message", { required: "Please enter a message" })}
-                className={errors.message ? "ring-2" : ""}
-                placeholder="Message"
-              ></textarea>
-              <ErrorMessage
-                errors={errors}
-                name="message"
-                render={({ message }) => <span>{message}</span>}
-              />
-            </div>
-          </div>
-          <div className={Styles.ContactFormSubmitButton}>
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="inline-flex justify-center py-3 px-6 border border-transparent shadow text-base font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none "
-              style={{
-                opacity: isSubmitting ? 0.7 : 1,
-                cursor: isSubmitting ? "not-allowed" : "pointer",
-              }}
-            >
-              {isSubmitting ? (
-                <>
-                  <svg
-                    className="animate-spin -ml-1 mr-3 h-5 w-5 text-white"
-                    xmlns="http://www.w3.org/2000/svg"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                  >
-                    <circle
-                      className="opacity-25"
-                      cx="12"
-                      cy="12"
-                      r="10"
-                      stroke="currentColor"
-                      strokeWidth="4"
-                    ></circle>
-                    <path
-                      className="opacity-75"
-                      fill="currentColor"
-                      d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                    ></path>
-                  </svg>
-                  Sending...
-                </>
-              ) : (
-                "Submit"
-              )}
-            </button>
-          </div>
-        </form>
+      <div className={styles.send}>
+        <button type="submit" disabled={isSending}>
+          {isSending ? "Sending…" : "Send it my way"}
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M5 12h14m-6-6 6 6-6 6" />
+          </svg>
+        </button>
+        <p className={styles.send__direct}>
+          Prefer plain email? Write to <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
+        </p>
+        <p className={styles.send__status} role="status">
+          {fieldError}
+          {!fieldError &&
+            sendState.status === "sent" &&
+            `Got it, ${sendState.firstName}. Talk soon!`}
+          {!fieldError && sendState.status === "failed" && (
+            <>
+              That didn’t send. Could you{" "}
+              <a href={`mailto:${EMAIL}`}>email me</a> instead?
+            </>
+          )}
+        </p>
       </div>
-    </div>
+    </form>
   );
-}
+};
+
+export default ContactForm;

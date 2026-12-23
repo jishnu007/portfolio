@@ -1,397 +1,336 @@
-@use "sass:color";
+$cream: #efefe9;
+$cream-muted: #cfcdbd;
+$sage: #9da284;
+$line: #5b5a48;
+$raised: #403f32;
+$ink: #1d1c14;
+$error: #f0a48c;
+$ease: cubic-bezier(0.22, 1, 0.36, 1);
+$huge-window: "(min-width: 2200px) and (min-height: 1200px)";
 
-$montserrat: "Montserrat", sans-serif;
-$primary: #9da284;
-$secondary: #2c281d;
-.contactMeInner {
+// Usual height of everything on the page, used to centre it. Centring with
+// padding keeps the page still while the note grows as someone types.
+$content-height: 640px;
+
+.contact {
   display: flex;
+  flex: 1 0 auto;
   flex-direction: column;
-  width: 100%;
-  height: 100%;
-  padding: 60px 48px;
   align-items: center;
-  justify-content: center;
-  
-  @media (max-width: 967px) {
-    padding: 120px 48px 60px;
-    justify-content: center;
-    min-height: 100vh;
-  }
-  
+  width: 100%;
+  min-height: 100vh;
+  padding: max(116px, calc((100vh - #{$content-height}) / 2)) 24px 24px;
+  text-align: center;
+
   @media (max-width: 600px) {
-    padding: 110px 24px 50px;
+    padding-left: 1rem;
+    padding-right: 1rem;
   }
-  
-  @media (max-width: 480px) {
-    padding: 100px 20px 40px;
+
+  @media (min-width: 968px) and (max-height: 760px) {
+    padding-top: 84px;
+    padding-bottom: 16px;
   }
-  
-  h3 {
-    font-weight: 600;
-    text-align: center;
-    color: #fff;
-    font-size: clamp(36px, 5vw, 52px);
-    margin: 0 0 24px 0;
-    letter-spacing: -0.02em;
-    
-    @media (max-width: 600px) {
-      font-size: 32px;
-      margin-bottom: 20px;
+}
+
+.greeting {
+  margin: 0;
+  font-family: "Caveat", cursive;
+  font-size: clamp(22px, 1.8vw, 28px);
+  font-weight: 600;
+  line-height: 1.1;
+  color: $sage;
+  transform: rotate(-2deg);
+}
+
+.title {
+  margin: 12px 0 0;
+  font-size: clamp(26px, 3.2vw, 60px);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  color: $cream;
+
+  @media #{$huge-window} {
+    font-size: 74px;
+  }
+
+  // The changing word has its own line, so the rest of the title stays still
+  &__word {
+    display: block;
+    white-space: nowrap;
+  }
+}
+
+@mixin blank {
+  max-width: 100%;
+  padding: 0 4px;
+  border: 0;
+  border-bottom: 1.5px solid $line;
+  border-radius: 0;
+  outline: none;
+  background: transparent;
+  font: inherit;
+  font-weight: 600;
+  color: $cream;
+  transition:
+    border-color 0.3s,
+    background 0.3s;
+
+  &::placeholder {
+    font-weight: 500;
+    color: #9b9a86;
+    opacity: 1;
+  }
+
+  &:hover {
+    border-color: $sage;
+  }
+
+  &:focus {
+    border-color: $sage;
+    background: rgba(157, 162, 132, 0.12);
+  }
+
+  &[aria-invalid="true"] {
+    border-color: $error;
+  }
+}
+
+.form {
+  width: 100%;
+  max-width: 36em;
+  margin-top: clamp(20px, 3.6vh, 40px);
+  font-size: clamp(18px, 1.4vw, 24px);
+  font-weight: 500;
+  color: $cream-muted;
+
+  @media #{$huge-window} {
+    font-size: 29px;
+  }
+}
+
+.note {
+  margin: 0;
+  line-height: 2;
+
+  @media (min-width: 968px) and (max-height: 760px) {
+    line-height: 1.8;
+  }
+
+  input {
+    @include blank;
+    width: 8.5em;
+    height: 1.5em;
+
+    // Fit the blank to its answer
+    @supports (field-sizing: content) {
+      field-sizing: content;
+      width: auto;
+      min-width: 3em;
     }
   }
-  
-  input {
-    height: 56px;
+
+  &__topic {
+    position: relative;
+    display: inline-block;
+    max-width: 100%;
+
+    select {
+      @include blank;
+      height: 1.5em;
+      min-height: 1.5em;
+      padding-right: 26px;
+      line-height: 1.4;
+      vertical-align: baseline;
+      appearance: none;
+      field-sizing: content;
+      cursor: pointer;
+    }
+
+    option {
+      color: $ink;
+      background: $cream;
+    }
+
+    &::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      right: 9px;
+      width: 7px;
+      height: 7px;
+      border-right: 2px solid $sage;
+      border-bottom: 2px solid $sage;
+      transform: translateY(-70%) rotate(45deg);
+      pointer-events: none;
+    }
   }
-  
-  &Greeting {
-    text-align: center;
-    margin-bottom: 48px;
-    max-width: 1000px;
-    font-family: $montserrat;
-    display: flex;
-    flex-direction: column;
+}
+
+.postscript {
+  display: flex;
+  justify-content: center;
+  gap: 0.4em;
+  margin-top: 0.4em;
+  line-height: 1.5;
+
+  span {
+    flex: none;
+  }
+
+  textarea {
+    @include blank;
+    width: 16em;
+    min-width: 0;
+    height: calc(1.5em + 2px);
+    max-height: calc(6em + 2px);
+    resize: none;
+
+    @supports (field-sizing: content) {
+      field-sizing: content;
+      width: auto;
+      height: auto;
+    }
+  }
+}
+
+.send {
+  margin-top: clamp(18px, 3vh, 32px);
+
+  button {
+    display: inline-flex;
     align-items: center;
     gap: 8px;
-    
-    @media (max-width: 768px) {
-      margin-bottom: 36px;
-      gap: 6px;
+    padding: 12px 24px;
+    border: 0;
+    border-radius: 999px;
+    background: $sage;
+    font-family: "Montserrat SemiBold", "Montserrat", sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.5;
+    color: $ink;
+    cursor: pointer;
+    transition:
+      background 0.3s,
+      transform 0.4s $ease;
+
+    svg {
+      transition: transform 0.4s $ease;
     }
-    
-    @media (max-width: 600px) {
-      margin-bottom: 32px;
+
+    &:hover:not(:disabled) {
+      background: $cream;
+
+      svg {
+        transform: translateX(4px);
+      }
     }
-    
-    &Main {
-      font-size: clamp(22px, 3.2vw, 38px);
-      font-weight: 400;
-      color: rgba(255, 255, 255, 0.95);
-      line-height: 1.4;
-      letter-spacing: -0.01em;
-      display: inline-flex;
-      flex-wrap: nowrap;
-      align-items: baseline;
-      justify-content: center;
-      gap: 10px;
+
+    &:active {
+      transform: scale(0.97);
+    }
+
+    &:disabled {
+      opacity: 0.7;
+      cursor: progress;
+    }
+
+    &:focus-visible {
+      outline: 3px solid $cream;
+      outline-offset: 3px;
+    }
+  }
+
+  &__direct {
+    margin: 14px 0 0;
+    font-size: 14px;
+    line-height: 1.5;
+
+    a {
+      // Easier to tap, without moving anything
+      padding-block: 13px;
+      font-weight: 700;
+      color: $cream;
       white-space: nowrap;
-      
-      // TextLoop styling - the rotating adjective
-      > div {
-        display: inline-flex;
-        
-        span {
-          font-weight: 600;
-          color: $primary;
-          font-size: 1em;
-          background: linear-gradient(
-            135deg,
-            $primary 0%,
-            color.adjust($primary, $lightness: 10%) 100%
-          );
-          -webkit-background-clip: text;
-          -webkit-text-fill-color: transparent;
-          background-clip: text;
-          white-space: nowrap;
-        }
-      }
-      
-      @media (max-width: 1024px) {
-        flex-wrap: wrap;
-        white-space: normal;
-      }
-      
-      @media (max-width: 768px) {
-        font-size: 24px;
-        gap: 8px;
-      }
-      
-      @media (max-width: 600px) {
-        font-size: 20px;
-        gap: 6px;
-      }
-    }
-    
-    &Subtext {
-      font-size: clamp(13px, 1.4vw, 16px);
-      font-weight: 300;
-      color: rgba(255, 255, 255, 0.55);
-      letter-spacing: 0.01em;
-      margin-top: 2px;
-      font-style: italic;
-      
-      @media (max-width: 600px) {
-        font-size: 12px;
+
+      &:hover {
+        color: $sage;
       }
     }
   }
-  
-  &Left {
-    width: 40%;
-    justify-content: center;
-    display: flex;
-    flex-direction: column;
-  }
-  
-  &Right {
-    width: 100%;
-    max-width: 900px;
-    margin: 0 auto;
-  }
-  
-  &Address {
-    display: flex;
-    align-items: center;
-    div {
-      display: flex;
-      margin-right: 24px;
+
+  // Always keeps its line, so a message doesn't push the page down
+  &__status {
+    min-height: 1.2em;
+    margin: 6px 0 14px;
+    font-family: "Caveat", cursive;
+    font-size: 23px;
+    font-weight: 600;
+    line-height: 1.2;
+    color: $cream;
+
+    a {
+      font: inherit;
+      color: $sage;
+      text-decoration: underline;
     }
-  }
-  
-  &Phone {
-    display: flex;
-    align-items: center;
-    margin-top: 24px;
-    div {
-      display: flex;
-      margin-right: 24px;
-    }
-  }
-  
-  &Email {
-    display: flex;
-    align-items: center;
-    margin-top: 24px;
-    div {
-      display: flex;
-      margin-right: 24px;
-    }
-  }
-}
-.contactForm {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-.ContactFormCard {
-  margin: 0 auto;
-  width: 100%;
-  border-radius: 8px;
-  padding: 0;
-  box-shadow: none;
-  
-  &Form {
-    display: flex;
-    flex-direction: column;
-  }
-  
-  &Content {
-    display: flex;
-    width: 100%;
-    max-width: 900px;
-    margin: 0 auto;
-    gap: 24px;
-    align-items: stretch;
-    padding-bottom: 24px;
-    
-    @media (max-width: 969px) {
-      flex-direction: column;
-      gap: 18px;
-      padding-bottom: 20px;
-    }
-  }
-  
-  &Left {
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-    gap: 20px;
-    
-    @media (max-width: 969px) {
-      gap: 16px;
-      margin-bottom: 0;
-    }
-    
-    > div {
-      display: flex;
-      flex-direction: column;
-      position: relative;
-      
-      @media (max-width: 969px) {
-        flex: 0;
-      }
-      
-      // Error message styling - positioned absolutely to not affect layout
-      span {
-        position: absolute;
-        bottom: -20px;
-        left: 0;
-        color: #ff6b6b;
-        font-size: 12px;
-        font-family: $montserrat;
-        font-weight: 400;
-        white-space: nowrap;
-        
-        @media (max-width: 600px) {
-          font-size: 11px;
-          bottom: -18px;
-        }
-      }
-    }
-    
-    input {
-      background: rgba(157, 162, 132, 0.15) !important;
-      border: 1px solid rgba(157, 162, 132, 0.3);
-      color: #fff;
-      border-radius: 4px;
-      padding: 16px 20px;
-      font-size: 15px;
-      transition: all 0.3s ease;
-      font-family: $montserrat;
-      width: 100%;
-      
-      @media (max-width: 600px) {
-        padding: 14px 18px;
-        font-size: 14px;
-      }
-      
-      &:focus {
-        background: rgba(157, 162, 132, 0.2) !important;
-        border-color: rgba(157, 162, 132, 0.5);
-        outline: none;
-      }
-      
-      // Error state
-      &.ring-2 {
-        border-color: #ff6b6b !important;
-        box-shadow: 0 0 0 2px rgba(255, 107, 107, 0.2) !important;
-      }
-    }
-    
-    input::placeholder {
-      color: rgba(255, 255, 255, 0.5);
-      font-weight: 300;
-    }
-  }
-  
-  &Right {
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-    position: relative;
-    
-    // Error message styling - positioned absolutely to not affect layout
-    span {
-      position: absolute;
-      bottom: -20px;
-      left: 0;
-      color: #ff6b6b;
-      font-size: 12px;
-      font-family: $montserrat;
-      font-weight: 400;
-      white-space: nowrap;
-      
-      @media (max-width: 600px) {
-        font-size: 11px;
-        bottom: -18px;
-      }
-    }
-    
-    textarea {
-      background: rgba(157, 162, 132, 0.15) !important;
-      border: 1px solid rgba(157, 162, 132, 0.3);
-      color: #fff;
-      height: 100%;
-      min-height: 180px;
-      border-radius: 4px;
-      padding: 16px 20px;
-      font-size: 15px;
-      transition: all 0.3s ease;
-      font-family: $montserrat;
-      resize: none;
-      
-      @media (max-width: 969px) {
-        min-height: 140px;
-      }
-      
-      @media (max-width: 600px) {
-        padding: 14px 18px;
-        font-size: 14px;
-        min-height: 120px;
-      }
-      
-      &:focus {
-        background: rgba(157, 162, 132, 0.2) !important;
-        border-color: rgba(157, 162, 132, 0.5);
-        outline: none;
-      }
-      
-      // Error state
-      &.ring-2 {
-        border-color: #ff6b6b !important;
-        box-shadow: 0 0 0 2px rgba(255, 107, 107, 0.2) !important;
-      }
-    }
-    
-    textarea::placeholder {
-      color: rgba(255, 255, 255, 0.5);
-      font-weight: 300;
-    }
-  }
-  
-  input:-webkit-autofill,
-  input:-webkit-autofill:hover,
-  input:-webkit-autofill:focus,
-  textarea:-webkit-autofill,
-  textarea:-webkit-autofill:hover,
-  textarea:-webkit-autofill:focus,
-  select:-webkit-autofill,
-  select:-webkit-autofill:hover,
-  select:-webkit-autofill:focus {
-    border: 1px solid rgba(157, 162, 132, 0.3) !important;
-    -webkit-text-fill-color: #fff !important;
-    -webkit-box-shadow: 0 0 0 1000px rgba(157, 162, 132, 0.15) inset !important;
-    transition: background-color 5000s ease-in-out 0s;
   }
 }
 
-.ContactFormSubmitButton {
-  width: 100%;
-  max-width: 900px;
-  margin: 24px auto 0;
+.social {
   display: flex;
-  justify-content: flex-end;
-  
-  @media (max-width: 600px) {
-    margin-top: 20px;
-  }
-  
-  button {
-    background: none;
-    border: 1px solid rgba(157, 162, 132, 0.6);
-    padding: 14px 48px;
-    color: rgba(255, 255, 255, 0.9);
-    font-size: 15px;
-    font-weight: 500;
-    letter-spacing: 0.05em;
-    border-radius: 4px;
-    transition: all 0.3s ease;
-    cursor: pointer;
-    font-family: $montserrat;
-    text-transform: uppercase;
-    
-    @media (max-width: 600px) {
-      padding: 12px 40px;
-      font-size: 14px;
-      width: 100%;
+  justify-content: center;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  a {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: $raised;
+    font-size: 17px;
+    color: $cream-muted;
+    transition:
+      color 0.3s,
+      box-shadow 0.3s,
+      transform 0.4s $ease;
+
+    @media (hover: none) {
+      color: var(--link-color);
     }
-    
-    &:hover {
-      background: $primary !important;
-      border-color: $primary;
-      color: #2c281d !important;
+
+    &:hover,
+    &:focus-visible {
+      outline: none;
+      color: var(--link-color);
+      box-shadow:
+        inset 0 0 0 1.5px var(--link-color),
+        0 4px 22px -4px var(--link-color);
       transform: translateY(-2px);
-      box-shadow: 0 4px 12px rgba(157, 162, 132, 0.3);
     }
   }
+}
+
+// Entrance: everything rises in from top to bottom
+.contact[data-reveal] > * {
+  transition:
+    opacity 0.7s $ease,
+    translate 0.8s $ease;
+
+  @for $i from 2 through 5 {
+    &:nth-child(#{$i}) {
+      transition-delay: #{($i - 1) * 0.08}s;
+    }
+  }
+}
+
+.contact[data-reveal="waiting"] > * {
+  opacity: 0;
+  translate: 0 28px;
 }

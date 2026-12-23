@@ -1,8 +1,18 @@
-Portfolio V2
+Portfolio V3
 
-This Website is made using NextJS and deployed using Vercel
+This website is made with Next.js and TypeScript, and deployed using Vercel.
 
-![Screenshot (138)](https://user-images.githubusercontent.com/29925413/168978964-7d540990-7acf-4391-8256-5eaf448acc50.png)
+```bash
+npm install
+npm run dev
+```
 
-For Animation-Used GSAP and AOS
+Environment variables, all optional for local work:
 
+| Name | Used for |
+| --- | --- |
+| `EMAIL`, `PASS` | Gmail address and app password that send the contact form |
+| `POSTHOG_KEY` | PostHog project key. Visitor statistics stay off until it is set |
+| `POSTHOG_HOST` | Only for EU projects: `https://eu.i.posthog.com` |
+
+Open the site once with `?stats=off` to leave your own visits out of the statistics.
